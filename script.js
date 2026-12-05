@@ -406,7 +406,56 @@ function popBubble(event) {
 
 // 12. MAIN GAME LOOP
 
-// Grow bubbles and burst them when their time expires.
+function gameLoop(timestamp) {
+
+    if (!gameRunning) {
+        return;
+    }
+
+    if (lastTime === 0) {
+        lastTime = timestamp;
+    }
+
+    let deltaTime = (timestamp - lastTime) / 1000;
+
+    lastTime = timestamp;
+
+    deltaTime = Math.min(deltaTime, 0.05);
+
+    // Countdown
+
+    timeLeft -= deltaTime;
+
+    if (timeLeft <= 0) {
+
+        timeLeft = 0;
+
+        updateStats();
+
+        endGame();
+
+        return;
+
+    }
+
+    // Generate bubbles
+
+    spawnTimer += deltaTime;
+
+    const spawnDelay = Math.max(
+        0.25,
+        0.85 - level * 0.05
+    );
+
+    if (spawnTimer >= spawnDelay) {
+
+        createBubble();
+
+        spawnTimer = 0;
+
+    }
+
+   // Grow bubbles and burst them when their time expires.
 
 for (let i = bubbles.length - 1; i >= 0; i--) {
 
@@ -438,6 +487,7 @@ for (let i = bubbles.length - 1; i >= 0; i--) {
     }
 
 }
+
     updateStats();
 
     draw(deltaTime);
