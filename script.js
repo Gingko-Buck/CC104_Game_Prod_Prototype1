@@ -73,9 +73,10 @@ function resizeCanvas() {
 
 // 4. CREATE BUBBLES
 
+
 function createBubble() {
 
-    const radius = Math.random() * 15 + 13;
+    const maxRadius = Math.random() * 15 + 30;
 
     const colors = [
         "#00F5FF",
@@ -89,10 +90,12 @@ function createBubble() {
     ];
 
     bubbles.push({
-        x: Math.random() * (width - radius * 2) + radius,
-        y: height + radius,
-        radius: radius,
-        speed: Math.random() * 45 + 65 + level * 10,
+        x: Math.random() * (width - maxRadius * 2) + maxRadius,
+        y: Math.random() * (height - maxRadius * 2) + maxRadius,
+        radius: 8,
+        maxRadius: maxRadius,
+        growthDuration: Math.random() * 2 + 4,
+        age: 0,
         color: color
     });
 }
