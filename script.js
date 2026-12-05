@@ -406,73 +406,38 @@ function popBubble(event) {
 
 // 12. MAIN GAME LOOP
 
-function gameLoop(timestamp) {
+// Grow bubbles and burst them when their time expires.
 
-    if (!gameRunning) {
-        return;
-    }
+for (let i = bubbles.length - 1; i >= 0; i--) {
 
-    if (lastTime === 0) {
-        lastTime = timestamp;
-    }
+    const bubble = bubbles[i];
 
-    let deltaTime = (timestamp - lastTime) / 1000;
+    bubble.age += deltaTime;
 
-    lastTime = timestamp;
-
-    deltaTime = Math.min(deltaTime, 0.05);
-
-    // Countdown
-
-    timeLeft -= deltaTime;
-
-    if (timeLeft <= 0) {
-
-        timeLeft = 0;
-
-        updateStats();
-
-        endGame();
-
-        return;
-
-    }
-
-    // Generate bubbles
-
-    spawnTimer += deltaTime;
-
-    const spawnDelay = Math.max(
-        0.25,
-        0.85 - level * 0.05
+    const progress = Math.min(
+        bubble.age / bubble.growthDuration,
+        1
     );
 
-    if (spawnTimer >= spawnDelay) {
+    bubble.radius = 8 + (bubble.maxRadius - 8) * progress;
 
-        createBubble();
+    // Automatically burst expired bubbles.
 
-        spawnTimer = 0;
+    if (bubble.age >= bubble.growthDuration) {
 
-    }
+        createParticles(
+            bubble.x,
+            bubble.y,
+            bubble.color
+        );
 
-    // Move bubbles upward
+        bubbles.splice(i, 1);
 
-    for (let i = bubbles.length - 1; i >= 0; i--) {
-
-        bubbles[i].y -= bubbles[i].speed * deltaTime;
-
-        // Remove bubbles that leave the arena.
-
-        if (bubbles[i].y + bubbles[i].radius < 0) {
-
-            bubbles.splice(i, 1);
-
-            combo = 1;
-
-        }
+        combo = 1;
 
     }
 
+}
     updateStats();
 
     draw(deltaTime);
